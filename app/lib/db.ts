@@ -10,12 +10,28 @@ export interface Painting extends RowDataPacket {
   imageUrl: string; // Added property for the image URL
 }
 
+function getRequiredEnv(name: string): string {
+  const value = process.env[name];
+
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+
+  return value;
+}
+
+const dbPort = Number(getRequiredEnv("DB_PORT"));
+
+if (!Number.isInteger(dbPort) || dbPort < 1 || dbPort > 65535) {
+  throw new Error("DB_PORT must be a valid port number");
+}
+
 export const db = mysql.createPool({
-  host: process.env.DB_HOST ?? "127.0.0.1",
-  port: Number(process.env.DB_PORT ?? 3306),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  host: getRequiredEnv("DB_HOST"),
+  port: dbPort,
+  user: getRequiredEnv("DB_USER"),
+  password: getRequiredEnv("DB_PASSWORD"),
+  database: getRequiredEnv("DB_NAME"),
   timezone: "Z",
   waitForConnections: true,
   connectionLimit: 10,
